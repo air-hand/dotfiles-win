@@ -34,13 +34,13 @@ strata launch --status
 strata launch --stop
 ```
 
-### On-demand tasks
+### Scheduled tasks
 
-With local LLM integration enabled, chezmoi registers two manual tasks, without
-starting either at apply or logon. During the first `strata launch`, choose
+With local LLM integration enabled, `strata-start` runs at user logon and
+`strata-stop` is manual. Before the next logon, run `strata launch`, choose
 **Save as preset, then launch** and name the preset `dotfiles`. Stop that
-initial session before testing the tasks. Leave `llama-server` stopped while
-using the same port.
+initial session before testing the tasks. If both servers use the same port,
+disable one logon task in Task Scheduler (`llama-server` or `strata-start`).
 
 ```powershell
 Start-ScheduledTask -TaskName strata-start

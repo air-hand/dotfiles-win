@@ -20,5 +20,9 @@ foreach ($name in $commands.Keys) {
   $import = 'Import-Module (Join-Path $HOME ''Documents/powershell/ProfileModules/Strata.psm1'') -ErrorAction Stop'
   $arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -Command {0}; {1}; exit $LASTEXITCODE' -f $import, $commands[$name]
   $action = New-ScheduledTaskAction -Execute $pwsh -Argument $arguments
-  Register-ScheduledTask -TaskName $name -Action $action -Force | Out-Null
+  $options = @{}
+  if ($name -eq 'strata-start') {
+    $options.Trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  }
+  Register-ScheduledTask -TaskName $name -Action $action @options -Force | Out-Null
 }
