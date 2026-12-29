@@ -1,0 +1,28 @@
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$enabled = [bool]::Parse({{ .local_llm.enabled | quote }})
+$commands = @{
+  'strata-start' = 'strata launch --preset dotfiles --no-tui'
+  'strata-stop' = 'strata launch --stop --preset dotfiles'
+}
+
+# Strata detaches from the launcher, so stopping the start task would not stop inference.
+foreach ($name in $commands.Keys) {
+  if (!$enabled) {
+    if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) {
+      Unregister-ScheduledTask -TaskName $name -Confirm:$false
+    }
+    continue
+  }
+
+  $pwsh = (Get-Command pwsh.exe -CommandType Application | Select-Object -First 1).Source
+  $import = 'Import-Module (Join-Path $HOME ''Documents/powershell/ProfileModules/Strata.psm1'') -ErrorAction Stop'
+  $arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -Command {0}; {1}; exit $LASTEXITCODE' -f $import, $commands[$name]
+  $action = New-ScheduledTaskAction -Execute $pwsh -Argument $arguments
+  $options = @{}
+  if ($name -eq 'strata-start') {
+    $options.Trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  }
+  Register-ScheduledTask -TaskName $name -Action $action @options -Force | Out-Null
+}
