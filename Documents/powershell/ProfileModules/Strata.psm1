@@ -1,25 +1,26 @@
 function strata {
   $ErrorActionPreference = 'Stop'
-  $archive = 'strata-control-0.1.96-windows-x86_64'
-  $url = "https://github.com/Niko1221/Strata/releases/download/v0.2.44/$archive.zip"
-  $sha256 = 'cd2e3e106de2966cc3253ea78a8e2ef0875873ea7d688e53c040b566c0d47a21'
-  $root = Join-Path $HOME '.local/share/strata'
-  $install = Join-Path $root $archive
-  $launcher = Join-Path $install 'bin/strata.cmd'
+  $root = if ($env:STRATA_DATA_DIR) { $env:STRATA_DATA_DIR } else { Join-Path $env:LOCALAPPDATA 'Strata' }
+  $launcher = Join-Path $root 'terminal/current/bin/strata.cmd'
 
-  if (!(Test-Path -LiteralPath $launcher)) {
-    $work = New-Item -ItemType Directory -Path (Join-Path $root ([guid]::NewGuid().ToString())) -Force
+  if (!(Test-Path -LiteralPath $launcher -PathType Leaf)) {
+    $feed = 'https://github.com/Niko1221/Strata/releases/download/v0.2.44'
+    $sha256 = '231b6323ecd99b42ac645056a9c5d162b2e1610ad6d4a8956b24de996c86dde9'
+    $installer = Join-Path ([IO.Path]::GetTempPath()) "strata-$([guid]::NewGuid()).ps1"
+    $previous = $env:STRATA_FEED, $env:STRATA_NO_PATH, $env:STRATA_INSTALL_TEST_TRUST
     try {
-      $zip = Join-Path $work.FullName 'control.zip'
-      $stage = Join-Path $work.FullName 'control'
-      Invoke-WebRequest -Uri $url -OutFile $zip
-      if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha256) {
-        throw 'Strata Control SHA256 mismatch.'
+      Invoke-WebRequest -Uri "$feed/install.ps1" -OutFile $installer
+      if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $sha256) {
+        throw 'Strata installer SHA256 mismatch.'
       }
-      Expand-Archive -LiteralPath $zip -DestinationPath $stage
-      [System.IO.Directory]::Move($stage, $install)
+      $env:STRATA_FEED = $feed
+      $env:STRATA_NO_PATH = '1'
+      $env:STRATA_INSTALL_TEST_TRUST = $null
+      pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer
+      if ($LASTEXITCODE -ne 0) { throw "Strata installer failed with exit code $LASTEXITCODE" }
     } finally {
-      Remove-Item -LiteralPath $work.FullName -Recurse -Force
+      $env:STRATA_FEED, $env:STRATA_NO_PATH, $env:STRATA_INSTALL_TEST_TRUST = $previous
+      Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
     }
   }
 

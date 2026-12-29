@@ -12,10 +12,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 
 ## Strata (Windows x64)
 
-Open a new PowerShell 7 session after applying the dotfiles. The first `strata`
-command downloads and verifies Strata Control (including its private Python)
-under `$HOME\.local\share\strata`. Applying dotfiles alone does not install
-Strata models, start Strata or change the llama.cpp logon task.
+Open a new PowerShell 7 session after applying the dotfiles. `strata` reuses
+`terminal\current\bin\strata.cmd` under `$env:STRATA_DATA_DIR` (default:
+`$env:LOCALAPPDATA\Strata`). If missing, it verifies the SHA256 of the official
+`install.ps1` and runs it without modifying the user PATH. Applying dotfiles
+alone does not install models, start Strata or change the llama.cpp logon task.
 
 ```powershell
 strata --version
