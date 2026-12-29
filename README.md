@@ -32,6 +32,24 @@ API key for non-loopback access.
 ```powershell
 strata launch --status
 strata launch --stop
-# After confirming Strata has stopped, restore llama.cpp if used.
-Start-ScheduledTask -TaskName llama-server
 ```
+
+### On-demand tasks
+
+With local LLM integration enabled, chezmoi registers two manual tasks, without
+starting either at apply or logon. During the first `strata launch`, choose
+**Save as preset, then launch** and name the preset `dotfiles`. Stop that
+initial session before testing the tasks. Leave `llama-server` stopped while
+using the same port.
+
+```powershell
+Start-ScheduledTask -TaskName strata-start
+# Once the model has loaded:
+strata launch --status
+# When finished:
+Start-ScheduledTask -TaskName strata-stop
+```
+
+The start task exits after launch. Check the server with `strata launch --status`,
+not the task state. Run `strata launch --preset dotfiles --no-tui` in PowerShell
+for diagnostics.
