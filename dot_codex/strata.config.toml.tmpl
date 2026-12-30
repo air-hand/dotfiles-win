@@ -1,0 +1,15 @@
+{{- if .local_llm.enabled -}}
+model_provider = "strata"
+model = {{ "qwen3.8-flash-next-iq3_s" | quote }}
+web_search = "disabled"
+
+[model_providers.strata]
+name = "strata"
+base_url = "http://127.0.0.1:8080/v1"
+wire_api = "responses"
+#stream_idle_timeout_ms = 10000000
+
+[features]
+image_generation = false
+apps = false
+{{- end -}}

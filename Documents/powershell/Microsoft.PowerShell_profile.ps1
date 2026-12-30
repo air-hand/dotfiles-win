@@ -48,3 +48,7 @@ Set-Alias ll Get-ChildItem -Option AllScope
 function codex-local {
   codex -p local @args
 }
+
+function codex-strata {
+  codex -p strata @args
+}
