@@ -8,8 +8,8 @@ function maya {
   $launcher = Get-MayaLauncher
   if (!(Test-Path -LiteralPath $launcher -PathType Leaf)) {
     $root = Split-Path (Split-Path $launcher)
-    $uri = 'https://github.com/mw00/MayaEngine/releases/download/v2.0.3/MayaEngine-Setup-2.0.3-win-x64.exe'
-    $sha256 = '3c02fe322e2cb356262aa7018d1a8c5c4011e9ef21dce21e35d243a6c9b614c1'
+    $uri = 'https://github.com/mw00/MayaEngine/releases/download/v2.0.0/MayaEngine-Setup-2.0.0-win-x64.exe'
+    $sha256 = '7f4407c2ec521a55789c1c804da04e62f3b48250e1f0c745859f57ffc0276796'
     $installer = Join-Path ([IO.Path]::GetTempPath()) "MayaEngine-$([guid]::NewGuid()).exe"
     try {
       Invoke-WebRequest -Uri $uri -OutFile $installer

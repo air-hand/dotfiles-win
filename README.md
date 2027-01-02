@@ -13,7 +13,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 ## MayaEngine (Windows x64)
 
 After `chezmoi apply`, open a new PowerShell 7 session. The first `maya`
-command downloads the official v2.0.3 installer (about 1.37 GB), verifies
+command downloads the official v2.0.0 installer (about 1.34 GB), verifies
 its pinned SHA256 and installs it per user. Subsequent calls reuse
 `bin\maya.cmd` under `%LOCALAPPDATA%\MayaEngine`. For an existing custom
 installation, set `MAYA_ENGINE_HOME` to its absolute install directory.
