@@ -1,0 +1,24 @@
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$name = 'maya-engine'
+$enabled = [bool]::Parse({{ .local_llm.enabled | quote }})
+if (!$enabled) {
+  if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName $name -Confirm:$false
+  }
+  return
+}
+
+# Opt in after choosing a model: Strata and llama.cpp may already own the GPU.
+$pwsh = (Get-Command pwsh.exe -CommandType Application | Select-Object -First 1).Source
+$command = @'
+if ($env:MAYA_ENGINE_AUTOSTART -ne '1') { exit 0 }
+Import-Module (Join-Path $HOME 'Documents/powershell/ProfileModules/MayaEngine.psm1') -ErrorAction Stop
+Start-MayaEngine
+exit $LASTEXITCODE
+'@
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
+$action = New-ScheduledTaskAction -Execute $pwsh -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encoded"
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
