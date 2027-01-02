@@ -10,6 +10,51 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 .\bootstrap.ps1
 ```
 
+## MayaEngine (Windows x64)
+
+After `chezmoi apply`, open a new PowerShell 7 session. The first `maya`
+command downloads the official v2.0.3 installer (about 1.37 GB), verifies
+its pinned SHA256 and installs it per user. Subsequent calls reuse
+`bin\maya.cmd` under `%LOCALAPPDATA%\MayaEngine`. For an existing custom
+installation, set `MAYA_ENGINE_HOME` to its absolute install directory.
+Applying dotfiles does not download MayaEngine or model weights.
+
+```powershell
+maya --version
+maya paths
+Get-PSDrive -PSProvider FileSystem
+# Choose a drive with room for the weights; check the destination in setup.
+maya setup --models-dir 'D:\MayaModels'
+# Alternatively, link an existing compatible model folder with maya setup --model-dir <folder>.
+maya launch --headless --no-browser --host 127.0.0.1 --port 8081 --strict-port --dry-run
+Start-MayaEngine  # foreground; Ctrl+C to stop
+```
+
+In another PowerShell session:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8081/v1/models
+$env:WEREWOLF_ADDR = '127.0.0.1:8081'
+# Set WEREWOLF_MODEL to the actual model ID returned above.
+```
+
+Use `Start-MayaEngine` rather than bare `maya launch` to avoid Strata's
+usual port 8080. The helper fails if 8081 is busy. It does not open firewall
+ports. Avoid running multiple large models on the same GPU: check the
+`strata-start` and `llama-server` tasks and stop competing servers first.
+
+With local LLM integration enabled, the `maya-engine` logon task is registered
+but skips startup unless explicitly enabled. After testing the model manually:
+
+```powershell
+[Environment]::SetEnvironmentVariable('MAYA_ENGINE_AUTOSTART', '1', 'User')
+# After the next logon, check the API above. To stop and opt out:
+Stop-ScheduledTask -TaskName maya-engine
+[Environment]::SetEnvironmentVariable('MAYA_ENGINE_AUTOSTART', $null, 'User')
+```
+
+For automatic startup, persist any custom `MAYA_ENGINE_HOME` as a user variable too.
+
 ## Strata (Windows x64)
 
 Open a new PowerShell 7 session after applying the dotfiles. `strata` reuses
